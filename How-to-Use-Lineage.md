@@ -39,7 +39,40 @@ lineage package init resume-workflow
 
 Then add the package files, skills, workflows, references, policies, or adapters that belong to that environment.
 
-## 4. Enable A Package In A Project
+## 4. Validate Before Sharing
+
+Before a package leaves your machine, check it's safe and complete:
+
+```bash
+lineage package validate ./resume-workflow
+```
+
+This runs the same manifest, export-authority, path-safety, and secret-scan
+checks that export uses, and prints the package's content digest, without
+enabling or writing anything.
+
+## 5. Share A Package
+
+```bash
+lineage package export ./resume-workflow -o resume-workflow.tgz
+```
+
+`export` refuses to run if validation fails. The archive is deterministic —
+exporting the same content twice always produces the same bytes and the
+same digest — so a receiver can confirm they got exactly what you sent.
+
+On the receiving machine:
+
+```bash
+lineage package import resume-workflow.tgz
+```
+
+`import` treats the archive as untrusted: it re-runs the full validation
+pass against the extracted content before keeping it, the same as if you'd
+run `package validate` yourself, and refuses to overwrite an
+already-imported package (use `--as` to import under a different name).
+
+## 6. Enable A Package In A Project
 
 From the project where you want to use the package:
 
@@ -49,18 +82,30 @@ lineage enable ./resume-workflow
 
 This records the package in `.lineage/config.yaml`.
 
-## 5. Preview The Launch Plan
+## 7. Preview The Launch Plan
 
 ```bash
 lineage run claude --dry-run
 lineage run codex --dry-run
 ```
 
-The dry run shows which provider, project config, and packages Lineage would use.
+The dry run shows which provider, project config, and packages Lineage
+would use, and never writes anything.
 
-## 6. Run Through A Provider
+## 8. Run Through A Provider
 
-Lineage can install shims so normal provider commands enter Lineage first:
+```bash
+lineage run claude
+```
+
+The first time this would actually stage files for a provider — skills
+into its own directory, a generated section into its context file — it
+shows what it's about to create or change and asks for confirmation.
+Answer `y`/`yes`, or pass `--yes`/`-y` to skip the prompt in scripts.
+Re-running with an unchanged package set doesn't ask again.
+
+Lineage can also install shims so normal provider commands enter Lineage
+first:
 
 ```bash
 lineage install-shims
