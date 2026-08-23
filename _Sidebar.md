@@ -1,4 +1,6 @@
 * [Home](Home)
-* [Vision](Vision)
 * [How to Use Lineage](How-to-Use-Lineage)
 * [FAQ](FAQ)
+* [Vision](Vision)
+* [Packages](https://agenticlineage.vercel.app/packages)
+* [GitHub](https://github.com/agentic-lineage/lineage)

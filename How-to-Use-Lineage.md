@@ -1,8 +1,23 @@
 # How to Use Lineage
 
-This page explains the simple flow.
+This page explains the current Lineage flow for package authors and receivers.
 
-## 1. Create Or Receive A Package
+## 1. Install Lineage
+
+```bash
+curl -fsSL https://agenticlineage.vercel.app/install.sh | sh
+```
+
+The installer downloads the right prebuilt binary for macOS or Linux, verifies
+it against the published checksum, and installs it to `~/.lineage/bin`.
+
+Go developers can also build from source:
+
+```bash
+go install github.com/agentic-lineage/lineage/cmd/lineage@latest
+```
+
+## 2. Understand Package Shape
 
 A Lineage package is a normal folder with a `lineage.yaml` manifest.
 
@@ -19,7 +34,7 @@ package/
 
 These folders are plain on purpose. You should be able to inspect what a package contains.
 
-## 2. Initialize Local Lineage State
+## 3. Initialize Local Lineage State
 
 ```bash
 lineage init user
@@ -31,7 +46,7 @@ For a named workspace:
 lineage init workspace <name>
 ```
 
-## 3. Create A Package
+## 4. Create A Package
 
 ```bash
 lineage package init resume-workflow
@@ -39,7 +54,7 @@ lineage package init resume-workflow
 
 Then add the package files, skills, workflows, references, policies, or adapters that belong to that environment.
 
-## 4. Validate Before Sharing
+## 5. Validate Before Sharing
 
 Before a package leaves your machine, check it's safe and complete:
 
@@ -51,7 +66,7 @@ This runs the same manifest, export-authority, path-safety, and secret-scan
 checks that export uses, and prints the package's content digest, without
 enabling or writing anything.
 
-## 5. Share A Package
+## 6. Share A Package As A File
 
 ```bash
 lineage package export ./resume-workflow -o resume-workflow.tgz
@@ -72,7 +87,52 @@ pass against the extracted content before keeping it, the same as if you'd
 run `package validate` yourself, and refuses to overwrite an
 already-imported package (use `--as` to import under a different name).
 
-## 6. Enable A Package In A Project
+## 7. Publish Or Add From The Registry
+
+If you want the package to be discoverable on the Lineage website, publish it
+to the registry. First authenticate with GitHub:
+
+```bash
+lineage login
+lineage package publish ./resume-workflow
+```
+
+The first publish of a package name claims it for your verified GitHub login.
+To publish an update, bump `version` in `lineage.yaml` and publish again with
+the same identity.
+
+Published packages appear at:
+
+```text
+https://agenticlineage.vercel.app/packages
+```
+
+On the receiving end, the shortest path is:
+
+```bash
+lineage add resume-workflow
+```
+
+`lineage add` fetches the package, verifies its digest, shows what it contains,
+asks before enabling unless `--yes` is passed, and records it in the current
+project.
+
+Use an exact version when reproducibility matters:
+
+```bash
+lineage add resume-workflow@0.2.0
+```
+
+You can still pull and enable separately if you want to inspect the imported
+copy first:
+
+```bash
+lineage package pull resume-workflow
+lineage inspect resume-workflow
+lineage enable resume-workflow
+```
+
+## 8. Enable A Local Package In A Project
 
 From the project where you want to use the package:
 
@@ -82,7 +142,19 @@ lineage enable ./resume-workflow
 
 This records the package in `.lineage/config.yaml`.
 
-## 7. Preview The Launch Plan
+## 9. Inspect, List, And Diagnose
+
+```bash
+lineage list
+lineage inspect resume-workflow
+lineage doctor
+```
+
+`list` shows enabled packages in the current project. `inspect` shows package
+contents and declared capabilities without enabling anything. `doctor` checks
+project config, provider binary resolution, and shim setup.
+
+## 10. Preview The Launch Plan
 
 ```bash
 lineage run claude --dry-run
@@ -92,7 +164,7 @@ lineage run codex --dry-run
 The dry run shows which provider, project config, and packages Lineage
 would use, and never writes anything.
 
-## 8. Run Through A Provider
+## 11. Run Through A Provider
 
 ```bash
 lineage run claude
@@ -113,8 +185,23 @@ lineage install-shims
 
 Then put the shim directory before existing provider binaries in `PATH`.
 
+## 12. Run A Declared Workflow
+
+If a package declares an ordered workflow, run only that workflow's steps:
+
+```bash
+lineage workflow run resume-review claude --dry-run
+lineage workflow run resume-review claude
+```
+
+Workflow runs use the same dry-run and permission-gated materialization model as
+plain `lineage run`.
+
 ## Safety Rule
 
 Do not package secrets, credentials, provider login state, private prompts, `.env` values, or machine-local cache files.
 
 If a workflow needs receiver-specific values, package a template or setup prompt instead.
+
+Declared filesystem and network capabilities are visible to receivers, but they
+are not a sandbox in this build.

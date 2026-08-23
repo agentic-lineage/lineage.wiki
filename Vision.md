@@ -7,13 +7,15 @@ Today, a working agent workflow is often scattered across prompts, skills, helpe
 Lineage focuses on the distribution layer:
 
 ```text
-agent environment -> safe package -> receiver-owned local activation
+agent environment -> safe package -> inspectable receiver-owned activation
 ```
 
 ## What Lineage Should Make Easy
 
 - A creator can package a prepared agent environment.
 - A receiver can inspect the package before enabling it.
+- A non-coder receiver can use a package page or bootstrap prompt instead of
+  learning every CLI command first.
 - Setup can create safe local resources with permission.
 - Secrets and private machine-local state are not shared.
 - Provider-specific behavior stays behind clear adapter boundaries.
@@ -21,6 +23,7 @@ agent environment -> safe package -> receiver-owned local activation
 
 ## What Lineage Is Not
 
-Lineage is not trying to become the agent provider. It is not a marketplace, billing platform, cloud runtime, vector database, or workflow language.
+Lineage is not trying to become the agent provider. It is not a billing
+platform, cloud runtime, vector database, or general workflow language.
 
 The long-term value is trust: a package should be understandable, portable, and safe enough that another person can activate it without being a programmer.
